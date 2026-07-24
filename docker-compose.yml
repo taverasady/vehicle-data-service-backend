@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vehicles
+      POSTGRES_PASSWORD: vehicles
+      POSTGRES_DB: vehicles
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U vehicles -d vehicles']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      LOG_LEVEL: info
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_USER: vehicles
+      DATABASE_PASSWORD: vehicles
+      DATABASE_NAME: vehicles
+      DATABASE_SSL: 'false'
+      DATABASE_SYNCHRONIZE: 'true'
+      INGEST_ON_STARTUP: 'true'
+      INGEST_FORCE: 'false'
+      INGEST_CONCURRENCY: '10'
+      # Limit for a faster first boot; remove to ingest all makes
+      INGEST_MAKES_LIMIT: '50'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

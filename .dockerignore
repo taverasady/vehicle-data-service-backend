@@ -1,0 +1,31 @@
+# Dependencies
+node_modules
+
+# Build
+dist
+coverage
+*.tsbuildinfo
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+
+# Logs / OS
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+
+# IDE
+.idea
+.vscode
+*.swp
+
+# Git / CI
+.git
+.github
+Dockerfile
+docker-compose*.yml
+README.md
+docs
